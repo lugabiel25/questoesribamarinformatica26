@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Informática - 100 Questões</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #667eea;
+            transition: width 0.3s ease;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-box {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .stat-value.correct {
+            color: #10b981;
+        }
+        
+        .stat-value.wrong {
+            color: #ef4444;
+        }
+        
+        .stat-value.percent {
+            color: #667eea;
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        
+        .question-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .option-button {
+            padding: 1rem;
+            border: 2px solid #d0d0d0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            text-align: left;
+            font-size: 14px;
+            color: #333;
+            transition: all 0.2s ease;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option-button:hover:not(:disabled) {
+            background: #f0f4ff;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        
+        .option-button.selected {
+            background: #dbeafe;
+            border-color: #667eea;
+            font-weight: 500;
+        }
+        
+        .option-button.correct {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #047857;
+            font-weight: 500;
+        }
+        
+        .option-button.wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+            font-weight: 500;
+        }
+        
+        .option-button:disabled {
+            cursor: default;
+        }
+        
+        .option-letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #f0f0f0;
+            border-radius: 50%;
+            margin-right: 0.75rem;
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .option-button.correct .option-letter {
+            background: #10b981;
+            color: white;
+        }
+        
+        .option-button.wrong .option-letter {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .option-button.selected .option-letter {
+            background: #667eea;
+            color: white;
+        }
+        
+        .option-text {
+            flex: 1;
+        }
+        
+        .feedback-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 13px;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .feedback-box strong {
+            color: #333;
+        }
+        
+        .button {
+            width: 100%;
+            padding: 0.75rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .button:active {
+            transform: translateY(0);
+        }
+        
+        .error-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .error-item {
+            background: #fafafa;
+            border: 1px solid #d0d0d0;
+            border-left: 4px solid #ef4444;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        
+        .error-number {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+        
+        .error-question {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 0.75rem;
+        }
+        
+        .error-answer {
+            font-size: 13px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .error-wrong {
+            color: #ef4444;
+        }
+        
+        .error-correct {
+            color: #10b981;
+        }
+        
+        .error-justification {
+            font-size: 13px;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+            padding-top: 0.75rem;
+            margin-top: 0.75rem;
+            font-style: italic;
+        }
+        
+        .error-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        
+        .finished-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="quiz-container"></div>
+    </div>
+
+    <script>
+        const questoes = [
+  { id: 1, pergunta: "Um servidor consulta o contracheque em um portal acessível apenas aos funcionários da prefeitura. Essa rede é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN Pública" }, resposta: "B", justificativa: "Uma rede acessível apenas aos funcionários é uma Intranet - rede privada de acesso restrito." },
+  { id: 2, pergunta: "Uma universidade disponibiliza um ambiente interno para professores compartilharem documentos e comunicados. Esse ambiente é uma:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "DMZ" }, resposta: "B", justificativa: "Ambiente interno para colaboradores da instituição é Intranet." },
+  { id: 3, pergunta: "Um cidadão acessa o portal oficial da prefeitura utilizando um navegador conectado à rede mundial. Ele está utilizando a:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Local" }, resposta: "A", justificativa: "Acesso público pela rede mundial é Internet." },
+  { id: 4, pergunta: "Uma empresa autorizou fornecedores a acessarem apenas uma parte de seu sistema interno para acompanhar contratos. Esse ambiente caracteriza uma:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Privada Virtual" }, resposta: "C", justificativa: "Extranet é acesso controlado para parceiros externos." },
+  { id: 5, pergunta: "Um estudante digitou \"https://www.gov.br\" para acessar um portal público. Esse endereço é denominado:", opcoes: { A: "URL", B: "HTML", C: "TCP/IP", D: "DNS" }, resposta: "A", justificativa: "URL (Uniform Resource Locator) é o endereço completo do site." },
+  { id: 6, pergunta: "Um desenvolvedor utiliza marcações como <h1> e <p> para estruturar uma página web. A linguagem utilizada é:", opcoes: { A: "HTTP", B: "URL", C: "HTML", D: "JavaScript" }, resposta: "C", justificativa: "HTML é a linguagem de marcação para páginas web." },
+  { id: 7, pergunta: "Uma organização utiliza a mesma tecnologia da Internet em sua rede interna, porém com acesso restrito. Essa rede é:", opcoes: { A: "Extranet", B: "Intranet", C: "Internet", D: "WAN" }, resposta: "B", justificativa: "Intranet usa tecnologia similar à Internet mas com acesso interno restrito." },
+  { id: 8, pergunta: "Uma empresa contratada envia documentos por uma área restrita do sistema da prefeitura. Essa área pertence à:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "FTP" }, resposta: "C", justificativa: "Extranet permite acesso controlado a parceiros externos." },
+  { id: 9, pergunta: "Um técnico afirma que a infraestrutura mundial que conecta milhões de computadores é denominada:", opcoes: { A: "Internet", B: "WWW", C: "Extranet", D: "Rede LAN" }, resposta: "A", justificativa: "Internet é a rede mundial que conecta computadores globalmente." },
+  { id: 10, pergunta: "Uma servidora acessa diariamente avisos internos e solicita férias por meio de um portal restrito aos funcionários. Esse portal faz parte da:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Remota" }, resposta: "B", justificativa: "Portal para funcionários é Intranet." },
+  { id: 11, pergunta: "Um navegador interpreta marcações para exibir títulos, imagens e parágrafos de um site. Essas marcações pertencem ao:", opcoes: { A: "HTML", B: "HTTPS", C: "FTP", D: "CSS" }, resposta: "A", justificativa: "HTML contém as marcações para estruturar conteúdo web." },
+  { id: 12, pergunta: "Um fornecedor consulta notas fiscais em uma área reservada do sistema de uma empresa. O acesso ocorre por meio da:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Interna" }, resposta: "C", justificativa: "Acesso controlado para fornecedor é Extranet." },
+  { id: 13, pergunta: "Uma prefeitura divulga notícias em um portal aberto para qualquer cidadão conectado à rede mundial. Esse acesso ocorre pela:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "LAN" }, resposta: "A", justificativa: "Portal público pela rede mundial é Internet." },
+  { id: 14, pergunta: "Um servidor acessa um sistema interno protegido por login e senha para consultar frequência funcional. Esse ambiente é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "VPN" }, resposta: "B", justificativa: "Sistema interno protegido é Intranet." },
+  { id: 15, pergunta: "Dois órgãos públicos compartilham uma área restrita para troca de documentos oficiais entre instituições autorizadas. Essa solução caracteriza:", opcoes: { A: "Internet", B: "Extranet", C: "Intranet", D: "WAN Privada" }, resposta: "B", justificativa: "Compartilhamento entre instituições autorizadas é Extranet." },
+  { id: 16, pergunta: "Uma empresa permite que fornecedores acompanhem pedidos em uma área restrita do sistema. Esse ambiente é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Mesh" }, resposta: "C", justificativa: "Acesso controlado para fornecedores é Extranet." },
+  { id: 17, pergunta: "Um cidadão consulta informações no portal oficial de uma prefeitura usando a rede mundial de computadores. Ele utiliza a:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Corporativa" }, resposta: "A", justificativa: "Acesso público pela rede mundial é Internet." },
+  { id: 18, pergunta: "Um estudante afirma que a Internet e a WWW possuem exatamente o mesmo significado. A afirmação está:", opcoes: { A: "Incorreta", B: "Correta", C: "Parcialmente correta", D: "Completamente correta" }, resposta: "A", justificativa: "Internet é a infraestrutura de rede; WWW é um serviço que usa a Internet." },
+  { id: 19, pergunta: "Um hospital mantém um portal interno para escalas, protocolos e comunicados exclusivos dos servidores. Esse portal pertence à:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Aberta" }, resposta: "B", justificativa: "Portal interno para funcionários é Intranet." },
+  { id: 20, pergunta: "Uma empresa concede acesso limitado aos seus sistemas para clientes acompanharem pedidos. Essa solução corresponde à:", opcoes: { A: "Intranet", B: "Internet", C: "Extranet", D: "Sistema Fechado" }, resposta: "C", justificativa: "Acesso limitado para clientes externos é Extranet." },
+  { id: 21, pergunta: "Um técnico deseja acessar um servidor remoto utilizando comunicação criptografada. O protocolo mais indicado é:", opcoes: { A: "Telnet", B: "FTP", C: "SSH", D: "HTTP" }, resposta: "C", justificativa: "SSH proporciona comunicação criptografada segura com servidores remotos." },
+  { id: 22, pergunta: "Um usuário digita https://www.receita.fazenda.gov.br para abrir um site. O texto digitado é uma:", opcoes: { A: "URL", B: "VPN", C: "HTML", D: "IP" }, resposta: "A", justificativa: "O endereço completo do site é uma URL." },
+  { id: 23, pergunta: "Dois escritórios da mesma empresa são interligados por um canal seguro utilizando a Internet. A tecnologia empregada é:", opcoes: { A: "FTP", B: "VPN", C: "Archie", D: "Telnet" }, resposta: "B", justificativa: "VPN cria um canal seguro e criptografado entre as redes." },
+  { id: 24, pergunta: "Um programador organiza títulos, listas e parágrafos de uma página utilizando:", opcoes: { A: "HTTP", B: "TCP/IP", C: "HTML", D: "URL" }, resposta: "C", justificativa: "HTML é a linguagem para estruturar conteúdo web." },
+  { id: 25, pergunta: "Um professor afirma que a WWW é um serviço que utiliza a Internet para disponibilizar páginas. Essa afirmação está:", opcoes: { A: "Correta", B: "Incorreta", C: "Parcialmente correta", D: "Falsa" }, resposta: "A", justificativa: "WWW é realmente um serviço baseado na infraestrutura da Internet." },
+  { id: 26, pergunta: "Uma rede privada utiliza navegadores, TCP/IP e páginas internas para facilitar a comunicação entre servidores. Essa rede é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Mesh" }, resposta: "B", justificativa: "Rede privada com tecnologia web é Intranet." },
+  { id: 27, pergunta: "Um técnico acessa um portal público disponível para qualquer cidadão conectado à rede mundial. Esse acesso ocorre pela:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "LAN" }, resposta: "A", justificativa: "Portal público é acessado via Internet." },
+  { id: 28, pergunta: "Uma empresa contratada envia documentos por uma área reservada do sistema da prefeitura. Esse ambiente corresponde à:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "C", justificativa: "Acesso controlado para empresa contratada é Extranet." },
+  { id: 29, pergunta: "Um servidor acessa comunicados internos protegidos por autenticação. Esse ambiente pertence à:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Remota" }, resposta: "B", justificativa: "Comunicados internos protegidos são da Intranet." },
+  { id: 30, pergunta: "Um administrador precisa acessar remotamente um computador para executar comandos sem criptografia. O protocolo utilizado é:", opcoes: { A: "Telnet", B: "SSH", C: "HTTPS", D: "FTP" }, resposta: "A", justificativa: "Telnet é o protocolo antigo que não usa criptografia." },
+  { id: 31, pergunta: "Uma empresa disponibiliza uma área exclusiva para fornecedores acompanharem contratos. Esse ambiente é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Local" }, resposta: "C", justificativa: "Área exclusiva para fornecedores é Extranet." },
+  { id: 32, pergunta: "Um servidor remoto é acessado com comunicação criptografada para administração do sistema. O protocolo utilizado é:", opcoes: { A: "HTTP", B: "FTP", C: "SSH", D: "Telnet" }, resposta: "C", justificativa: "SSH oferece comunicação criptografada para administração remota." },
+  { id: 33, pergunta: "Uma equipe de TI conectou duas unidades da empresa por meio de um túnel seguro utilizando a Internet. A tecnologia empregada foi:", opcoes: { A: "VPN", B: "HTML", C: "URL", D: "HTTP" }, resposta: "A", justificativa: "VPN cria um túnel seguro entre redes pela Internet." },
+  { id: 34, pergunta: "Um usuário digitou \"https://portal.prefeitura.ma.gov.br\". Esse texto corresponde a uma:", opcoes: { A: "URL", B: "Página HTML", C: "VPN", D: "IP" }, resposta: "A", justificativa: "O endereço digitado é uma URL." },
+  { id: 35, pergunta: "Uma empresa liberou acesso apenas a clientes cadastrados em parte do seu sistema interno. Esse ambiente é uma:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "C", justificativa: "Acesso controlado para clientes cadastrados é Extranet." },
+  { id: 36, pergunta: "Um hospital utiliza uma rede interna para divulgar escalas médicas e protocolos clínicos aos funcionários. Essa rede é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Global" }, resposta: "B", justificativa: "Rede interna hospitalar é Intranet." },
+  { id: 37, pergunta: "Um desenvolvedor organiza textos, imagens e títulos de um site utilizando:", opcoes: { A: "HTML", B: "TCP/IP", C: "HTTPS", D: "JavaScript" }, resposta: "A", justificativa: "HTML organiza o conteúdo de um site." },
+  { id: 38, pergunta: "Um servidor afirma que a intranet utiliza tecnologias semelhantes às da Internet. Essa afirmação está:", opcoes: { A: "Incorreta", B: "Correta", C: "Parcialmente correta", D: "Falsa" }, resposta: "B", justificativa: "Intranet usa tecnologias similares à Internet, mas com acesso restrito." },
+  { id: 39, pergunta: "Um fornecedor acessa um portal exclusivo para enviar notas fiscais eletrônicas. Esse ambiente caracteriza uma:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "LAN" }, resposta: "C", justificativa: "Portal exclusivo para fornecedor é Extranet." },
+  { id: 40, pergunta: "Um estudante pesquisou informações em um portal público acessível mundialmente. Ele utilizou a:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "A", justificativa: "Portal público mundial é acessado via Internet." },
+  { id: 41, pergunta: "Um usuário afirma que WWW e Internet possuem significados diferentes. A afirmação está:", opcoes: { A: "Correta", B: "Incorreta", C: "Parcialmente correta", D: "Completamente falsa" }, resposta: "A", justificativa: "Internet é a rede; WWW é um serviço sobre essa rede - são conceitos diferentes." },
+  { id: 42, pergunta: "Um técnico administra um servidor remotamente utilizando um protocolo antigo, sem criptografia. Esse protocolo é:", opcoes: { A: "HTTPS", B: "SSH", C: "Telnet", D: "FTP" }, resposta: "C", justificativa: "Telnet é o protocolo antigo sem criptografia." },
+  { id: 43, pergunta: "Uma prefeitura disponibiliza aos servidores um sistema interno para solicitação de férias. Esse ambiente pertence à:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Pública" }, resposta: "B", justificativa: "Sistema interno para servidores é Intranet." },
+  { id: 44, pergunta: "Um cidadão acessa um portal governamental utilizando a infraestrutura mundial de redes. Ele utiliza a:", opcoes: { A: "Internet", B: "Extranet", C: "Intranet", D: "LAN" }, resposta: "A", justificativa: "Portal governamental público é acessado via Internet." },
+  { id: 45, pergunta: "Uma empresa criou uma área restrita para distribuidores acompanharem pedidos. Essa solução corresponde à:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN Privada" }, resposta: "C", justificativa: "Área restrita para distribuidores é Extranet." },
+  { id: 46, pergunta: "Um administrador liga duas filiais por um canal seguro utilizando a Internet. O recurso empregado é:", opcoes: { A: "SSH", B: "VPN", C: "URL", D: "FTP" }, resposta: "B", justificativa: "VPN liga filiais com canal seguro pela Internet." },
+  { id: 47, pergunta: "Um servidor consulta comunicados internos protegidos por autenticação. Ele acessa uma:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "B", justificativa: "Comunicados internos protegidos são da Intranet." },
+  { id: 48, pergunta: "Um programador cria a estrutura de um portal utilizando marcações como <table> e <img>. A linguagem utilizada é:", opcoes: { A: "HTML", B: "FTP", C: "HTTPS", D: "JavaScript" }, resposta: "A", justificativa: "HTML contém as marcações para estruturar um portal." },
+  { id: 49, pergunta: "Uma empresa autorizou clientes a acompanharem entregas por uma área específica do sistema. Essa área pertence à:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Remota" }, resposta: "C", justificativa: "Área específica para clientes é Extranet." },
+  { id: 50, pergunta: "Um servidor utiliza um portal interno para consultar seu contracheque e registrar frequência. Esse portal faz parte da:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "B", justificativa: "Portal interno para funcionários é Intranet." },
+  { id: 51, pergunta: "Um cidadão acessa um portal público de serviços utilizando a rede mundial de computadores. Essa rede é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "LAN" }, resposta: "A", justificativa: "Rede mundial de computadores é a Internet." },
+  { id: 52, pergunta: "Um técnico administra um servidor remoto utilizando comunicação segura e criptografada. O protocolo utilizado é:", opcoes: { A: "FTP", B: "Telnet", C: "SSH", D: "HTTP" }, resposta: "C", justificativa: "SSH proporciona comunicação criptografada segura." },
+  { id: 53, pergunta: "Um desenvolvedor utiliza marcações para organizar títulos e imagens em uma página. A linguagem utilizada é:", opcoes: { A: "HTML", B: "HTTPS", C: "TCP/IP", D: "FTP" }, resposta: "A", justificativa: "HTML organiza o conteúdo de uma página web." },
+  { id: 54, pergunta: "Uma prefeitura mantém um portal interno para férias, frequência e contracheques. Esse ambiente é uma:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "B", justificativa: "Portal interno para funcionários é Intranet." },
+  { id: 55, pergunta: "Uma empresa libera acesso apenas aos fornecedores para envio de documentos. Esse ambiente corresponde à:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Local" }, resposta: "C", justificativa: "Acesso exclusivo para fornecedores é Extranet." },
+  { id: 56, pergunta: "Um servidor informa corretamente que a Internet conecta milhões de redes ao redor do mundo. O conceito apresentado refere-se à:", opcoes: { A: "Internet", B: "Extranet", C: "Intranet", D: "WAN" }, resposta: "A", justificativa: "Internet é a rede mundial que conecta múltiplas redes." },
+  { id: 57, pergunta: "Duas unidades da mesma empresa foram conectadas por um canal seguro utilizando a Internet. A tecnologia utilizada foi:", opcoes: { A: "HTTP", B: "VPN", C: "URL", D: "FTP" }, resposta: "B", justificativa: "VPN cria canais seguros entre unidades pela Internet." },
+  { id: 58, pergunta: "Um administrador acessa um servidor utilizando um protocolo antigo que não utiliza criptografia. Esse protocolo é:", opcoes: { A: "SSH", B: "HTTPS", C: "Telnet", D: "SFTP" }, resposta: "C", justificativa: "Telnet não usa criptografia." },
+  { id: 59, pergunta: "Uma empresa utiliza um portal interno para divulgar comunicados apenas aos empregados. Esse ambiente pertence à:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "B", justificativa: "Portal interno para empregados é Intranet." },
+  { id: 60, pergunta: "Um usuário digitou \"https://www.gov.br\" no navegador. Esse endereço é denominado:", opcoes: { A: "URL", B: "HTML", C: "VPN", D: "IP" }, resposta: "A", justificativa: "O endereço completo é uma URL." },
+  { id: 61, pergunta: "Uma empresa disponibilizou um sistema exclusivo para parceiros comerciais acompanharem pedidos. Essa solução caracteriza uma:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Mesh" }, resposta: "C", justificativa: "Sistema exclusivo para parceiros comerciais é Extranet." },
+  { id: 62, pergunta: "Uma rede privada utiliza páginas web internas, TCP/IP e autenticação de usuários. Essa rede é denominada:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "B", justificativa: "Rede privada com tecnologia web é Intranet." },
+  { id: 63, pergunta: "Um programador cria uma página utilizando elementos como <table>, <img> e <a>. A linguagem utilizada é:", opcoes: { A: "HTML", B: "FTP", C: "HTTPS", D: "CSS" }, resposta: "A", justificativa: "HTML contém os elementos para estruturar uma página." },
+  { id: 64, pergunta: "Um fornecedor consulta contratos em uma área restrita do sistema da prefeitura. Esse ambiente é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "LAN" }, resposta: "C", justificativa: "Área restrita para fornecedor é Extranet." },
+  { id: 65, pergunta: "Um hospital disponibiliza protocolos médicos apenas aos seus profissionais. Essa rede corresponde à:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Pública" }, resposta: "B", justificativa: "Protocolos internos para profissionais são da Intranet." },
+  { id: 66, pergunta: "Um usuário afirma corretamente que a WWW é um serviço disponível sobre a Internet. Esse serviço utiliza a:", opcoes: { A: "Internet", B: "Extranet", C: "Intranet", D: "LAN" }, resposta: "A", justificativa: "WWW é um serviço que usa a infraestrutura da Internet." },
+  { id: 67, pergunta: "Uma empresa criou uma área exclusiva para clientes consultarem notas fiscais eletrônicas. Esse ambiente é uma:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "C", justificativa: "Área exclusiva para clientes é Extranet." },
+  { id: 68, pergunta: "Uma organização utiliza uma rede interna protegida por login para compartilhamento de documentos. Essa rede é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Mesh" }, resposta: "B", justificativa: "Rede interna protegida é Intranet." },
+  { id: 69, pergunta: "Um usuário deseja localizar um recurso na Web digitando seu endereço completo no navegador. Esse endereço é uma:", opcoes: { A: "URL", B: "VPN", C: "HTML", D: "IP" }, resposta: "A", justificativa: "O endereço completo é uma URL." },
+  { id: 70, pergunta: "Um administrador transfere arquivos para um servidor utilizando um protocolo específico de transferência. Esse protocolo é:", opcoes: { A: "SSH", B: "HTTP", C: "FTP", D: "HTTPS" }, resposta: "C", justificativa: "FTP é o protocolo para transferência de arquivos." },
+  { id: 71, pergunta: "Uma empresa interliga duas filiais utilizando um canal criptografado pela Internet. O recurso utilizado é:", opcoes: { A: "HTTPS", B: "VPN", C: "HTML", D: "FTP" }, resposta: "B", justificativa: "VPN cria canal criptografado entre filiais." },
+  { id: 72, pergunta: "Um cidadão acessa um portal de serviços públicos disponível para qualquer usuário conectado. Ele utiliza a:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "LAN" }, resposta: "A", justificativa: "Portal público é acessado via Internet." },
+  { id: 73, pergunta: "Uma transportadora permite que clientes acompanhem entregas por uma área restrita do sistema. Esse ambiente é:", opcoes: { A: "Intranet", B: "Internet", C: "Extranet", D: "WAN" }, resposta: "C", justificativa: "Área restrita para clientes é Extranet." },
+  { id: 74, pergunta: "Um desenvolvedor cria uma página utilizando marcações para títulos, listas e tabelas. A linguagem utilizada é:", opcoes: { A: "HTML", B: "SSH", C: "VPN", D: "FTP" }, resposta: "A", justificativa: "HTML estrutura títulos, listas e tabelas." },
+  { id: 75, pergunta: "Um servidor consulta documentos internos protegidos por autenticação. Essa rede é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "B", justificativa: "Documentos internos protegidos são da Intranet." },
+  { id: 76, pergunta: "Um administrador transfere arquivos entre computadores utilizando um protocolo específico para essa finalidade. O protocolo é:", opcoes: { A: "HTTPS", B: "URL", C: "FTP", D: "SSH" }, resposta: "C", justificativa: "FTP é para transferência de arquivos." },
+  { id: 77, pergunta: "Um estudante afirma corretamente que a WWW utiliza a infraestrutura da Internet para disponibilizar páginas. O conceito refere-se à:", opcoes: { A: "Internet", B: "Extranet", C: "Intranet", D: "WAN" }, resposta: "A", justificativa: "Internet é a infraestrutura que a WWW utiliza." },
+  { id: 78, pergunta: "Um hospital utiliza uma rede interna para protocolos médicos, escalas e comunicados. Essa rede é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "LAN Pública" }, resposta: "B", justificativa: "Rede interna hospitalar é Intranet." },
+  { id: 79, pergunta: "Um fornecedor acessa uma área exclusiva para enviar notas fiscais eletrônicas. Esse ambiente corresponde à:", opcoes: { A: "Intranet", B: "Internet", C: "Extranet", D: "LAN" }, resposta: "C", justificativa: "Área exclusiva para fornecedor é Extranet." },
+  { id: 80, pergunta: "Uma empresa disponibiliza comunicados internos apenas aos seus empregados. Essa rede é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "B", justificativa: "Comunicados internos para empregados são da Intranet." },
+  { id: 81, pergunta: "Um usuário digita o endereço completo de um portal institucional para acessá-lo. Esse endereço é denominado:", opcoes: { A: "URL", B: "HTML", C: "FTP", D: "IP" }, resposta: "A", justificativa: "O endereço completo é uma URL." },
+  { id: 82, pergunta: "Um administrador acessa um servidor remoto utilizando um protocolo antigo que transmite dados sem criptografia. Esse protocolo é:", opcoes: { A: "SSH", B: "HTTPS", C: "Telnet", D: "SFTP" }, resposta: "C", justificativa: "Telnet transmite dados sem criptografia." },
+  { id: 83, pergunta: "Duas filiais compartilham dados utilizando um canal seguro estabelecido pela Internet. A tecnologia empregada foi:", opcoes: { A: "FTP", B: "VPN", C: "URL", D: "HTTP" }, resposta: "B", justificativa: "VPN estabelece canal seguro entre filiais." },
+  { id: 84, pergunta: "Um cidadão acessa um portal governamental aberto a qualquer pessoa conectada. Esse acesso ocorre pela:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "LAN" }, resposta: "A", justificativa: "Portal aberto ao público é acessado via Internet." },
+  { id: 85, pergunta: "Uma empresa disponibiliza uma área restrita para distribuidores acompanharem pedidos. Essa solução caracteriza uma:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "C", justificativa: "Área restrita para distribuidores é Extranet." },
+  { id: 86, pergunta: "Uma rede privada utiliza TCP/IP, navegadores e autenticação para acesso aos seus serviços internos. Essa rede é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Mesh" }, resposta: "B", justificativa: "Rede privada com tecnologia web é Intranet." },
+  { id: 87, pergunta: "Um programador utiliza marcações para estruturar uma página antes da publicação. A linguagem utilizada é:", opcoes: { A: "HTML", B: "FTP", C: "SSH", D: "JavaScript" }, resposta: "A", justificativa: "HTML estrutura o conteúdo da página." },
+  { id: 88, pergunta: "Um cliente acompanha seus pedidos em uma área reservada do sistema da empresa. Esse ambiente corresponde à:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "C", justificativa: "Área reservada para cliente é Extranet." },
+  { id: 89, pergunta: "Uma organização disponibiliza um portal interno para consulta de contracheques e férias. Essa rede é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "LAN" }, resposta: "B", justificativa: "Portal interno é Intranet." },
+  { id: 90, pergunta: "Um estudante identifica corretamente a infraestrutura mundial que conecta milhões de dispositivos. Trata-se da:", opcoes: { A: "Internet", B: "Extranet", C: "Intranet", D: "WAN" }, resposta: "A", justificativa: "Internet é a infraestrutura mundial de conexão." },
+  { id: 91, pergunta: "Um fornecedor consulta contratos por meio de uma área exclusiva disponibilizada pela prefeitura. Esse ambiente é:", opcoes: { A: "Intranet", B: "Internet", C: "Extranet", D: "LAN" }, resposta: "C", justificativa: "Área exclusiva para fornecedor é Extranet." },
+  { id: 92, pergunta: "Um servidor acessa um portal interno para emitir contracheques e solicitar férias. Essa rede corresponde à:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "B", justificativa: "Portal interno é Intranet." },
+  { id: 93, pergunta: "Um cidadão pesquisa leis municipais em um portal público acessível mundialmente. Esse acesso ocorre pela:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "LAN" }, resposta: "A", justificativa: "Portal público mundial é acessado via Internet." },
+  { id: 94, pergunta: "Uma empresa criou um ambiente para que revendedores autorizados acompanhem pedidos e estoques. Esse ambiente é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN Privada" }, resposta: "C", justificativa: "Ambiente para revendedores autorizados é Extranet." },
+  { id: 95, pergunta: "Um hospital disponibiliza protocolos médicos e escalas apenas aos profissionais da instituição. Essa rede é:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "Rede Pública" }, resposta: "B", justificativa: "Protocolos para profissionais internos é Intranet." },
+  { id: 96, pergunta: "Um desenvolvedor utiliza uma linguagem de marcação para organizar títulos, tabelas e imagens em uma página. Essa linguagem é:", opcoes: { A: "HTML", B: "HTTPS", C: "FTP", D: "JavaScript" }, resposta: "A", justificativa: "HTML é linguagem de marcação para páginas web." },
+  { id: 97, pergunta: "Uma empresa disponibiliza um portal exclusivo para clientes acompanharem seus pedidos. Esse ambiente caracteriza uma:", opcoes: { A: "Intranet", B: "Internet", C: "Extranet", D: "WAN" }, resposta: "C", justificativa: "Portal exclusivo para clientes é Extranet." },
+  { id: 98, pergunta: "Um administrador conecta-se a um servidor utilizando um protocolo antigo que não protege os dados por criptografia. Esse protocolo é:", opcoes: { A: "SSH", B: "Telnet", C: "HTTPS", D: "SFTP" }, resposta: "B", justificativa: "Telnet não usa criptografia." },
+  { id: 99, pergunta: "Um técnico informa corretamente que a rede mundial responsável por conectar milhões de computadores é denominada:", opcoes: { A: "Internet", B: "Intranet", C: "Extranet", D: "WAN" }, resposta: "A", justificativa: "Internet é a rede mundial de computadores." },
+  { id: 100, pergunta: "Um equipamento de armazenamento compartilhado por vários computadores da rede é conhecido como:", opcoes: { A: "Pendrive", B: "Scanner", C: "NAS", D: "Router" }, resposta: "C", justificativa: "NAS é um dispositivo de armazenamento conectado à rede para compartilhar arquivos." }
+];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let showFeedback = false;
+        let finished = false;
+        let errors = [];
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            
+            if (finished) {
+                renderFinished();
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function renderQuestion() {
+            const questao = questoes[currentQuestion];
+            const container = document.getElementById('quiz-container');
+            const progress = ((currentQuestion + 1) / questoes.length) * 100;
+            
+            let html = `
+                <div class="card">
+                    <div class="header">
+                        <h1>Quiz de Informática</h1>
+                        <p>100 questões sobre Internet, Intranet, Extranet e Protocolos</p>
+                    </div>
+
+                    <div class="progress-info">
+                        <span>Questão ${currentQuestion + 1} de ${questoes.length}</span>
+                        <span>${score} acertos</span>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progress}%"></div>
+                    </div>
+
+                    <div class="question-text">${questao.pergunta}</div>
+
+                    <div class="options">
+            `;
+
+            for (let letra in questao.opcoes) {
+                const isSelected = selectedAnswer === letra;
+                const isCorrect = letra === questao.resposta;
+                const isWrong = isSelected && letra !== questao.resposta;
+
+                let classes = 'option-button';
+                if (showFeedback) {
+                    if (isCorrect) classes += ' correct';
+                    else if (isWrong) classes += ' wrong';
+                } else if (isSelected) {
+                    classes += ' selected';
+                }
+
+                html += `
+                    <button class="${classes}" onclick="selectAnswer('${letra}')" ${showFeedback ? 'disabled' : ''}>
+                        <span class="option-letter">${letra}</span>
+                        <span class="option-text">${questao.opcoes[letra]}</span>
+                    </button>
+                `;
+            }
+
+            html += `</div>`;
+
+            if (showFeedback) {
+                html += `
+                    <div class="feedback-box">
+                        <strong>Justificativa:</strong> ${questao.justificativa}
+                    </div>
+                    <button class="button" onclick="nextQuestion()">
+                        ${currentQuestion === questoes.length - 1 ? 'Finalizar Quiz' : 'Próxima Questão'}
+                    </button>
+                `;
+            }
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function renderFinished() {
+            const container = document.getElementById('quiz-container');
+            const percentual = Math.round((score / questoes.length) * 100);
+            const erros = questoes.length - score;
+
+            let html = `
+                <div class="card">
+                    <div class="finished-title">🎉 Quiz Finalizado!</div>
+                    
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-label">Acertos</div>
+                            <div class="stat-value correct">${score}</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Erros</div>
+                            <div class="stat-value wrong">${erros}</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Taxa</div>
+                            <div class="stat-value percent">${percentual}%</div>
+                        </div>
+                    </div>
+
+                    <button class="button" onclick="restart()">↻ Recomeçar Quiz</button>
+                </div>
+            `;
+
+            if (errors.length > 0) {
+                html += `
+                    <div class="card">
+                        <div class="error-title">Questões que você errou:</div>
+                        <div class="error-list">
+                `;
+                
+                errors.forEach(erro => {
+                    html += `
+                        <div class="error-item">
+                            <div class="error-number">Questão ${erro.numero}</div>
+                            <div class="error-question">${erro.pergunta}</div>
+                            <div class="error-answer error-wrong">✗ Sua resposta: ${erro.respostaUsuario}</div>
+                            <div class="error-answer error-correct">✓ Resposta correta: ${erro.respostaCorreta}</div>
+                            <div class="error-justification"><strong>Justificativa:</strong> ${erro.justificativa}</div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div></div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function selectAnswer(letra) {
+            if (showFeedback) return;
+            
+            selectedAnswer = letra;
+            showFeedback = true;
+
+            if (letra === questoes[currentQuestion].resposta) {
+                score++;
+            } else {
+                errors.push({
+                    numero: currentQuestion + 1,
+                    pergunta: questoes[currentQuestion].pergunta,
+                    respostaUsuario: letra,
+                    respostaCorreta: questoes[currentQuestion].resposta,
+                    justificativa: questoes[currentQuestion].justificativa
+                });
+            }
+
+            renderQuiz();
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questoes.length - 1) {
+                currentQuestion++;
+                selectedAnswer = null;
+                showFeedback = false;
+                renderQuiz();
+            } else {
+                finished = true;
+                renderQuiz();
+            }
+        }
+
+        function restart() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            showFeedback = false;
+            finished = false;
+            errors = [];
+            renderQuiz();
+        }
+
+        renderQuiz();
+    </script>
+</body>
+</html>
